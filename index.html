@@ -1,1 +1,869 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PackedUp – din madpakke står klar hver morgen</title>
+  <meta name="description" content="PackedUp leverer en frisk madpakke hver morgen. Vælg boks og hvor mange dage om ugen. Skriv dig op i dag.">
+  <meta property="og:title" content="PackedUp – din madpakke står klar hver morgen">
+  <meta property="og:description" content="Vælg boks og hvor mange dage om ugen. Vi leverer madpakken hver morgen.">
+  <meta name="theme-color" content="#14301F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='42' rx='10' fill='%232F7A4A'/%3E%3Crect x='4' y='8' width='56' height='14' rx='7' fill='%23FFC83D'/%3E%3C/svg%3E">
 
+  <!-- Skrifttype: Archivo (hentes gratis fra jsDelivr) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/wdth.css">
+
+  <style>
+    /* ============ FARVER OG GRUNDLÆGGENDE ============ */
+    :root {
+      --papir:  #F3F6EF;  /* baggrund */
+      --blaek:  #14301F;  /* tekst, mørkegrøn */
+      --agurk:  #2F7A4A;  /* hovedfarve */
+      --mynte:  #DCEBDD;  /* lyse felter */
+      --blomme: #FFC83D;  /* knapper og accent */
+      --hvid:   #FFFFFF;
+      --graa:   #4A5E50;  /* svagere tekst */
+
+      --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --bredde: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--papir);
+      color: var(--blaek);
+      font-family: var(--font);
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+
+    a { color: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--agurk);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .indhold {
+      width: min(100% - 2.5rem, var(--bredde));
+      margin-inline: auto;
+    }
+
+    h1, h2, h3 {
+      font-stretch: 118%;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin: 0;
+      hyphens: auto;
+      overflow-wrap: break-word;
+    }
+    h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); }
+    h2 { font-size: clamp(1.8rem, 3.8vw, 2.75rem); }
+    h3 { font-size: 1.3rem; font-stretch: 110%; }
+
+    p { margin: 0; max-width: 60ch; }
+
+    .sektion { padding-block: clamp(4rem, 9vw, 7rem); }
+    section[id] { scroll-margin-top: 4.25rem; }
+    .sektion-intro { margin-top: 1rem; color: var(--graa); font-size: 1.125rem; }
+
+    /* ============ KNAPPER ============ */
+    .knap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .9rem 1.5rem;
+      border-radius: 999px;
+      border: 2px solid var(--blaek);
+      font: inherit;
+      font-weight: 700;
+      font-stretch: 105%;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .12s ease, background-color .12s ease;
+    }
+    .knap:active { transform: translateY(1px); }
+    .knap-gul { background: var(--blomme); color: var(--blaek); }
+    .knap-gul:hover { background: #FFD666; }
+    .knap-kant { background: transparent; color: var(--blaek); }
+    .knap-kant:hover { background: var(--mynte); }
+    .knap[disabled] { opacity: .6; cursor: wait; }
+
+    /* ============ TOPMENU ============ */
+    .topmenu {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--papir) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid color-mix(in srgb, var(--blaek) 12%, transparent);
+    }
+    .topmenu .indhold {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 4.25rem;
+    }
+    .logo {
+      font-weight: 900;
+      font-stretch: 125%;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .menu-links { display: flex; align-items: center; gap: 1.75rem; }
+    .menu-links a:not(.knap) { text-decoration: none; font-weight: 500; }
+    .menu-links a:not(.knap):hover { text-decoration: underline; text-underline-offset: 4px; }
+    .menu-links .knap { padding: .55rem 1.1rem; }
+    @media (max-width: 760px) {
+      .menu-links a:not(.knap) { display: none; }
+    }
+
+    /* ============ FORSIDE (HERO) ============ */
+    .hero { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 3vw, 2rem); }
+    .hero .indhold {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: center;
+    }
+    .hero p { margin-top: 1.5rem; font-size: 1.2rem; }
+    .hero-knapper { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    @media (max-width: 860px) {
+      .hero .indhold { grid-template-columns: 1fr; }
+    }
+
+    /* Ugeskemaet – sidens "madpakke" */
+    .skema {
+      background: var(--hvid);
+      border: 2px solid var(--blaek);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 8px 8px 0 var(--blaek);
+    }
+    .skema-laag {
+      background: var(--blomme);
+      border-bottom: 2px solid var(--blaek);
+      padding: 1rem 1.5rem;
+      font-weight: 700;
+      font-stretch: 110%;
+    }
+    .skema-krop { padding: 1.5rem; }
+
+    .dage {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .5rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .dag {
+      appearance: none;
+      font: inherit;
+      font-weight: 700;
+      padding: .9rem 0 .8rem;
+      border-radius: 14px;
+      border: 2px solid var(--blaek);
+      background: var(--papir);
+      color: var(--blaek);
+      cursor: pointer;
+      display: grid;
+      justify-items: center;
+      gap: .35rem;
+      transition: background-color .12s ease, color .12s ease;
+    }
+    .dag .boks-ikon {
+      width: 26px; height: 20px;
+      border-radius: 5px;
+      border: 2px dashed color-mix(in srgb, var(--blaek) 45%, transparent);
+    }
+    .dag[aria-pressed="true"] { background: var(--agurk); color: var(--hvid); border-color: var(--blaek); }
+    .dag[aria-pressed="true"] .boks-ikon {
+      border: 2px solid var(--blaek);
+      background: linear-gradient(var(--blomme) 0 38%, var(--hvid) 38%);
+    }
+    .dag:hover { background: var(--mynte); }
+    .dag[aria-pressed="true"]:hover { background: #276A40; }
+
+    .antal {
+      display: flex;
+      align-items: baseline;
+      gap: .6rem;
+      margin-top: 1.5rem;
+    }
+    .antal-tal {
+      font-size: 4rem;
+      font-weight: 900;
+      font-stretch: 125%;
+      line-height: 1;
+      display: inline-block;
+    }
+    .antal-tal.hop { animation: hop .25s ease; }
+    @keyframes hop { 40% { transform: scale(1.18); } }
+    .antal-tekst { font-weight: 600; font-size: 1.15rem; }
+    .skema-note { color: var(--graa); font-size: .95rem; margin-top: .35rem; }
+    .skema .knap { width: 100%; margin-top: 1.5rem; }
+
+    /* ============ SÅDAN VIRKER DET ============ */
+    .trin {
+      list-style: none;
+      margin: 3rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      counter-reset: trin;
+    }
+    .trin li {
+      counter-increment: trin;
+      border-top: 3px solid var(--blaek);
+      padding-top: 1.25rem;
+    }
+    .trin li::before {
+      content: counter(trin);
+      display: block;
+      font-size: 3rem;
+      font-weight: 900;
+      font-stretch: 125%;
+      line-height: 1;
+      color: var(--agurk);
+      margin-bottom: .75rem;
+    }
+    .trin p { margin-top: .5rem; color: var(--graa); }
+    @media (max-width: 760px) { .trin { grid-template-columns: 1fr; } }
+
+    /* ============ BOKSENE ============ */
+    .bokse-sektion { background: var(--mynte); }
+    .bokse {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+    .boks {
+      background: var(--hvid);
+      border: 2px solid var(--blaek);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .boks-laag {
+      height: 22px;
+      border-bottom: 2px solid var(--blaek);
+      background: var(--laag, var(--agurk));
+    }
+    .boks-krop { padding: 1.4rem 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+    .boks-krop p { color: var(--graa); }
+    .boks-pris { margin-top: auto; padding-top: .75rem; font-weight: 600; }
+    .boks .knap { margin-top: .5rem; padding: .65rem 1rem; }
+    @media (max-width: 980px) { .bokse { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .bokse { grid-template-columns: 1fr; } }
+
+    /* ============ TILBUD (DRIKKEDUNK) ============ */
+    .tilbud { background: var(--blaek); color: var(--papir); }
+    .tilbud .indhold {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: clamp(2rem, 6vw, 5rem);
+      align-items: center;
+    }
+    .tilbud h2 { color: var(--blomme); }
+    .tilbud p { margin-top: 1rem; font-size: 1.15rem; color: color-mix(in srgb, var(--papir) 88%, transparent); }
+    .tilbud .knap { margin-top: 2rem; }
+    .dunk { width: clamp(120px, 18vw, 180px); }
+    @media (max-width: 680px) {
+      .tilbud .indhold { grid-template-columns: 1fr; }
+      .dunk { width: 120px; }
+    }
+
+    /* ============ OM OS ============ */
+    .om-os .indhold {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: start;
+    }
+    .om-os p + p { margin-top: 1rem; }
+    .holdet {
+      list-style: none;
+      margin: 1.75rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+    }
+    .holdet li {
+      padding: .5rem 1rem;
+      border: 2px solid var(--blaek);
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--hvid);
+    }
+    @media (max-width: 760px) { .om-os .indhold { grid-template-columns: 1fr; } }
+
+    /* ============ SPØRGSMÅL ============ */
+    .spoergsmaal { margin-top: 2.5rem; max-width: 760px; }
+    .spoergsmaal details { border-top: 2px solid var(--blaek); }
+    .spoergsmaal details:last-child { border-bottom: 2px solid var(--blaek); }
+    .spoergsmaal summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.2rem 0;
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .spoergsmaal summary::-webkit-details-marker { display: none; }
+    .spoergsmaal summary::after {
+      content: "+";
+      font-size: 1.5rem;
+      line-height: 1;
+      transition: transform .15s ease;
+    }
+    .spoergsmaal details[open] summary::after { transform: rotate(45deg); }
+    .spoergsmaal details p { padding-bottom: 1.25rem; color: var(--graa); }
+
+    /* ============ TILMELDING ============ */
+    .tilmelding-sektion { background: var(--mynte); }
+    .tilmelding-sektion .indhold {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+    @media (max-width: 860px) { .tilmelding-sektion .indhold { grid-template-columns: 1fr; } }
+
+    .formular {
+      background: var(--hvid);
+      border: 2px solid var(--blaek);
+      border-radius: 26px;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      display: grid;
+      gap: 1.4rem;
+    }
+    .felt { display: grid; gap: .45rem; }
+    .felt-raekke { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 560px) { .felt-raekke { grid-template-columns: 1fr; } }
+
+    label, legend { font-weight: 700; }
+    .valgfri { font-weight: 400; color: var(--graa); }
+
+    input[type="text"], input[type="email"] {
+      font: inherit;
+      padding: .8rem 1rem;
+      border: 2px solid var(--blaek);
+      border-radius: 12px;
+      background: var(--papir);
+      color: var(--blaek);
+      width: 100%;
+    }
+    input[type="text"]:focus, input[type="email"]:focus { background: var(--hvid); }
+    input[aria-invalid="true"] { border-color: #B3261E; background: #FCEEEE; }
+
+    fieldset { margin: 0; padding: 0; border: 0; }
+    fieldset legend { padding: 0; margin-bottom: .6rem; }
+
+    .boks-valg { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .boks-valg input { position: absolute; opacity: 0; pointer-events: none; }
+    .boks-valg label {
+      padding: .6rem 1.1rem;
+      border: 2px solid var(--blaek);
+      border-radius: 999px;
+      cursor: pointer;
+      background: var(--papir);
+      font-weight: 600;
+    }
+    .boks-valg label:hover { background: var(--mynte); }
+    .boks-valg input:checked + label { background: var(--agurk); color: var(--hvid); }
+    .boks-valg input:focus-visible + label { outline: 3px solid var(--agurk); outline-offset: 3px; }
+
+    .formular .dag { padding: .7rem 0 .6rem; }
+    .formular .antal-linje { margin-top: .6rem; color: var(--graa); font-size: .95rem; }
+
+    .samtykke { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; font-weight: 400; }
+    .samtykke input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; accent-color: var(--agurk); }
+    .lille { font-size: .9rem; color: var(--graa); }
+
+    .honning { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+    .besked {
+      border-radius: 12px;
+      padding: .85rem 1rem;
+      font-weight: 600;
+    }
+    .besked:empty { display: none; }
+    .besked.fejl { background: #FCEEEE; color: #8C1D18; border: 2px solid #B3261E; }
+    .besked.info { background: #FFF4D6; color: var(--blaek); border: 2px solid var(--blomme); }
+
+    .succes {
+      background: var(--hvid);
+      border: 2px solid var(--blaek);
+      border-radius: 26px;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      box-shadow: 8px 8px 0 var(--agurk);
+    }
+    .succes h3 { font-size: 1.75rem; }
+    .succes p { margin-top: .75rem; }
+    .succes .knap { margin-top: 1.5rem; }
+
+    /* ============ BUND ============ */
+    .bund { padding-block: 2.5rem; }
+    .bund .indhold {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--graa);
+      font-size: .95rem;
+    }
+    .bund .logo { color: var(--blaek); font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ============ TOPMENU ============ -->
+  <header class="topmenu">
+    <div class="indhold">
+      <a class="logo" href="#top">PackedUp</a>
+      <nav class="menu-links" aria-label="Hovedmenu">
+        <a href="#saadan">Sådan virker det</a>
+        <a href="#bokse">Boksene</a>
+        <a href="#om-os">Om os</a>
+        <a class="knap knap-gul" href="#tilmeld">Skriv dig op</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ FORSIDE ============ -->
+    <section class="hero">
+      <div class="indhold">
+        <div>
+          <h1>Din madpakke står klar hver morgen</h1>
+          <p>Ingen stress i køkkenet før skole. PackedUp leverer en frisk madpakke til dig hver morgen, lavet af en rigtig madproducent. Du vælger boksen og hvor mange dage om ugen.</p>
+          <div class="hero-knapper">
+            <a class="knap knap-gul" href="#tilmeld">Skriv dig op</a>
+            <a class="knap knap-kant" href="#bokse">Se boksene</a>
+          </div>
+        </div>
+
+        <div class="skema">
+          <div class="skema-laag" id="skema-titel">Hvilke dage vil du have madpakke?</div>
+          <div class="skema-krop">
+            <div class="dage" role="group" aria-labelledby="skema-titel"></div>
+            <div class="antal" aria-live="polite">
+              <span class="antal-tal" data-antal>5</span>
+              <span class="antal-tekst" data-antal-tekst>madpakker om ugen</span>
+            </div>
+            <p class="skema-note">Prisen kommer, når vi har valgt madproducent.</p>
+            <a class="knap knap-gul" href="#tilmeld">Skriv mig op til de dage</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SÅDAN VIRKER DET ============ -->
+    <section class="sektion" id="saadan">
+      <div class="indhold">
+        <h2>Sådan virker det</h2>
+        <ol class="trin">
+          <li>
+            <h3>Vælg din boks</h3>
+            <p>Basis, Stor, Sporty eller Allergi. Du kan vælge den, der passer til din dag.</p>
+          </li>
+          <li>
+            <h3>Vælg dine dage</h3>
+            <p>Fra 1 til 5 dage om ugen, mandag til fredag.</p>
+          </li>
+          <li>
+            <h3>Få den om morgenen</h3>
+            <p>Vi leverer madpakken hver morgen i samarbejde med en madproducent, så den er klar, når du skal afsted.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ BOKSENE ============ -->
+    <section class="sektion bokse-sektion" id="bokse">
+      <div class="indhold">
+        <h2>Boksene</h2>
+        <p class="sektion-intro">Fire bokse til fire slags dage. Du kan skifte boks, hvis du får lyst til noget andet.</p>
+
+        <div class="bokse">
+          <article class="boks" style="--laag: var(--agurk)">
+            <div class="boks-laag"></div>
+            <div class="boks-krop">
+              <h3>Basis</h3>
+              <p>Den klassiske madpakke til en almindelig skoledag.</p>
+              <p class="boks-pris">Pris kommer snart</p>
+              <button class="knap knap-kant" type="button" data-vaelg-boks="Basis">Vælg Basis</button>
+            </div>
+          </article>
+
+          <article class="boks" style="--laag: var(--blaek)">
+            <div class="boks-laag"></div>
+            <div class="boks-krop">
+              <h3>Stor</h3>
+              <p>Mere mad til dig, der er sulten hele dagen.</p>
+              <p class="boks-pris">Pris kommer snart</p>
+              <button class="knap knap-kant" type="button" data-vaelg-boks="Stor">Vælg Stor</button>
+            </div>
+          </article>
+
+          <article class="boks" style="--laag: var(--blomme)">
+            <div class="boks-laag"></div>
+            <div class="boks-krop">
+              <h3>Sporty</h3>
+              <p>Til dig, der træner. Kommer med elektrolytter.</p>
+              <p class="boks-pris">Pris kommer snart</p>
+              <button class="knap knap-kant" type="button" data-vaelg-boks="Sporty">Vælg Sporty</button>
+            </div>
+          </article>
+
+          <article class="boks" style="--laag: #8CC7A1">
+            <div class="boks-laag"></div>
+            <div class="boks-krop">
+              <h3>Allergi</h3>
+              <p>Tilpasset dine allergier. Skriv, hvad du ikke tåler, når du skriver dig op.</p>
+              <p class="boks-pris">Pris kommer snart</p>
+              <button class="knap knap-kant" type="button" data-vaelg-boks="Allergi">Vælg Allergi</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TILBUD ============ -->
+    <section class="sektion tilbud">
+      <div class="indhold">
+        <svg class="dunk" viewBox="0 0 120 260" role="img" aria-label="Gennemsigtig drikkedunk med skruelåg">
+          <!-- låg -->
+          <rect x="34" y="8" width="52" height="34" rx="8" fill="#F3F6EF"/>
+          <rect x="34" y="16" width="52" height="3" fill="#14301F" opacity=".25"/>
+          <rect x="34" y="24" width="52" height="3" fill="#14301F" opacity=".25"/>
+          <rect x="34" y="32" width="52" height="3" fill="#14301F" opacity=".25"/>
+          <!-- hals -->
+          <path d="M40 42 h40 v10 q0 8 10 14 q16 10 16 30 v138 q0 20 -20 20 h-52 q-20 0 -20 -20 v-138 q0 -20 16 -30 q10 -6 10 -14 z"
+                fill="rgba(220,235,221,.18)" stroke="#DCEBDD" stroke-width="3"/>
+          <!-- vand -->
+          <path d="M17 128 q22 -8 43 0 t43 0 v106 q0 17 -17 17 h-52 q-17 0 -17 -17 z" fill="#FFC83D" opacity=".85"/>
+          <!-- glans -->
+          <rect x="24" y="100" width="7" height="120" rx="3.5" fill="#FFFFFF" opacity=".35"/>
+        </svg>
+        <div>
+          <h2>Gratis drikkedunk, når du starter</h2>
+          <p>Skriv dig op til 3 uger første gang, så får du en gennemsigtig drikkedunk og elektrolytter med i din første ordre.</p>
+          <a class="knap knap-gul" href="#tilmeld">Skriv dig op</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OM OS ============ -->
+    <section class="sektion om-os" id="om-os">
+      <div class="indhold">
+        <h2>Tre elever med en idé</h2>
+        <div>
+          <p>PackedUp er vores elevvirksomhed i Company Programme 2026. Idéen er at løse et problem, mange elever kender: Der er ikke tid til at smøre madpakke om morgenen, og så bliver det kiosken eller ingenting.</p>
+          <p>Vi kalder os The Tres Amigos og ejer virksomheden sammen, en tredjedel hver.</p>
+          <ul class="holdet">
+            <li>Daniel</li>
+            <li>Magnus</li>
+            <li>Christoffer</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPØRGSMÅL ============ -->
+    <section class="sektion" id="spoergsmaal" style="padding-top: 0">
+      <div class="indhold">
+        <h2>Spørgsmål</h2>
+        <div class="spoergsmaal">
+          <details>
+            <summary>Hvad koster det?</summary>
+            <p>Prisen er ikke fastlagt endnu. Den afhænger af, hvilken madproducent vi ender med at samarbejde med. Skriv dig op, så hører du fra os, når prisen er klar.</p>
+          </details>
+          <details>
+            <summary>Hvad hvis jeg har en allergi?</summary>
+            <p>Så er Allergi-boksen til dig. Skriv dine allergier i formularen, så ved vi, hvad vi skal tage højde for, når vi vælger madproducent.</p>
+          </details>
+          <details>
+            <summary>Hvor mange dage kan jeg vælge?</summary>
+            <p>Fra 1 til 5 dage om ugen, mandag til fredag. Du vælger selv hvilke.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TILMELDING ============ -->
+    <section class="sektion tilmelding-sektion" id="tilmeld">
+      <div class="indhold">
+        <div>
+          <h2>Skriv dig op</h2>
+          <p class="sektion-intro">Vi leverer ikke endnu. Skriv dig op, så hører du fra os, når PackedUp starter. Det er gratis og forpligter ikke til noget.</p>
+        </div>
+
+        <div id="tilmeld-boks">
+          <form class="formular" id="formular" novalidate>
+            <div class="felt-raekke">
+              <div class="felt">
+                <label for="navn">Navn</label>
+                <input type="text" id="navn" name="navn" autocomplete="name" maxlength="100" required>
+              </div>
+              <div class="felt">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" autocomplete="email" maxlength="200" required>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Boks</legend>
+              <div class="boks-valg">
+                <input type="radio" id="boks-basis" name="boks" value="Basis" checked><label for="boks-basis">Basis</label>
+                <input type="radio" id="boks-stor" name="boks" value="Stor"><label for="boks-stor">Stor</label>
+                <input type="radio" id="boks-sporty" name="boks" value="Sporty"><label for="boks-sporty">Sporty</label>
+                <input type="radio" id="boks-allergi" name="boks" value="Allergi"><label for="boks-allergi">Allergi</label>
+              </div>
+            </fieldset>
+
+            <div>
+              <div class="felt" style="gap:.6rem">
+                <span style="font-weight:700" id="dage-titel">Dage</span>
+                <div class="dage" role="group" aria-labelledby="dage-titel"></div>
+              </div>
+              <p class="antal-linje"><span data-antal>5</span> <span data-antal-tekst>madpakker om ugen</span></p>
+            </div>
+
+            <div class="felt-raekke">
+              <div class="felt">
+                <label for="allergier">Allergier <span class="valgfri">(valgfri)</span></label>
+                <input type="text" id="allergier" name="allergier" maxlength="300" placeholder="Fx gluten, nødder">
+              </div>
+              <div class="felt">
+                <label for="by">By eller skole <span class="valgfri">(valgfri)</span></label>
+                <input type="text" id="by" name="by" maxlength="100" autocomplete="address-level2">
+              </div>
+            </div>
+
+            <!-- Fælde til spam-robotter. Mennesker ser ikke feltet. -->
+            <div class="honning" aria-hidden="true">
+              <label for="hjemmeside">Lad dette felt være tomt</label>
+              <input type="text" id="hjemmeside" name="hjemmeside" tabindex="-1" autocomplete="off">
+            </div>
+
+            <label class="samtykke" for="samtykke">
+              <input type="checkbox" id="samtykke" name="samtykke" required>
+              <span>PackedUp må gemme mine oplysninger og skrive til mig om PackedUp.
+                <span class="lille" style="display:block;margin-top:.3rem">Vi bruger dem kun til PackedUp og deler dem ikke med andre. Er du under 13 år, skal en forælder skrive dig op.</span>
+              </span>
+            </label>
+
+            <div class="besked" id="besked" role="status" aria-live="polite"></div>
+
+            <button class="knap knap-gul" type="submit" id="send-knap">Skriv mig op</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bund">
+    <div class="indhold">
+      <span class="logo">PackedUp</span>
+      <span>En elevvirksomhed i Company Programme 2026</span>
+    </div>
+  </footer>
+
+  <!-- Supabase (gemmer tilmeldingerne) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    /* =========================================================
+       ⬇⬇⬇  SÆT DINE SUPABASE-NØGLER IND HER  ⬇⬇⬇
+       Find dem i Supabase: klik "Connect" øverst i projektet.
+       Brug KUN den offentlige nøgle (sb_publishable_... eller anon).
+       Brug ALDRIG secret- eller service_role-nøglen her.
+       ========================================================= */
+    const SUPABASE_URL = "https://wmajdgfceuqvwheqcinh.supabase.co";   // fx "https://abcdefghijkl.supabase.co"
+    const SUPABASE_KEY = "sb_publishable_K1igW2sx-o0jygO43_6C-w_KuFh94Aq";   // fx "sb_publishable_xxxxxxxx"
+    /* ========================================================= */
+
+
+    // ---------- Forbindelse til Supabase ----------
+    let db = null;
+    if (SUPABASE_KEY.startsWith("sb_secret_") || SUPABASE_KEY.includes("service_role")) {
+      console.error("PackedUp: Det er den HEMMELIGE nøgle. Brug den offentlige (publishable/anon) i stedet.");
+    } else if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } else if (!SUPABASE_URL || !SUPABASE_KEY) {
+      console.warn("PackedUp: Supabase er ikke sat op endnu. Udfyld SUPABASE_URL og SUPABASE_KEY.");
+    } else {
+      console.error("PackedUp: Supabase-biblioteket blev ikke hentet. Tjek internetforbindelsen.");
+    }
+
+
+    // ---------- Dage (fælles for skemaet øverst og formularen) ----------
+    const DAGE = [
+      { kort: "Man", lang: "Mandag" },
+      { kort: "Tir", lang: "Tirsdag" },
+      { kort: "Ons", lang: "Onsdag" },
+      { kort: "Tor", lang: "Torsdag" },
+      { kort: "Fre", lang: "Fredag" },
+    ];
+    const valgteDage = new Set(DAGE.map(d => d.kort)); // alle fem fra start
+
+    // Byg knapperne i begge dage-grupper
+    document.querySelectorAll(".dage").forEach(gruppe => {
+      DAGE.forEach(dag => {
+        const knap = document.createElement("button");
+        knap.type = "button";
+        knap.className = "dag";
+        knap.dataset.dag = dag.kort;
+        knap.setAttribute("aria-label", dag.lang);
+        knap.innerHTML = `<span class="boks-ikon" aria-hidden="true"></span><span aria-hidden="true">${dag.kort}</span>`;
+        knap.addEventListener("click", () => {
+          if (valgteDage.has(dag.kort)) valgteDage.delete(dag.kort);
+          else valgteDage.add(dag.kort);
+          visDage(true);
+        });
+        gruppe.appendChild(knap);
+      });
+    });
+
+    function visDage(animer) {
+      document.querySelectorAll(".dag").forEach(knap => {
+        knap.setAttribute("aria-pressed", valgteDage.has(knap.dataset.dag) ? "true" : "false");
+      });
+      const n = valgteDage.size;
+      document.querySelectorAll("[data-antal]").forEach(el => {
+        el.textContent = n;
+        if (animer && el.classList.contains("antal-tal")) {
+          el.classList.remove("hop");
+          void el.offsetWidth; // genstart animationen
+          el.classList.add("hop");
+        }
+      });
+      const tekst = n === 0 ? "dage valgt. Vælg mindst én." : n === 1 ? "madpakke om ugen" : "madpakker om ugen";
+      document.querySelectorAll("[data-antal-tekst]").forEach(el => el.textContent = tekst);
+    }
+    visDage(false);
+
+
+    // ---------- "Vælg boks"-knapperne ----------
+    document.querySelectorAll("[data-vaelg-boks]").forEach(knap => {
+      knap.addEventListener("click", () => {
+        const radio = document.querySelector(`input[name="boks"][value="${knap.dataset.vaelgBoks}"]`);
+        if (radio) radio.checked = true;
+        document.getElementById("tilmeld").scrollIntoView();
+        setTimeout(() => document.getElementById("navn").focus({ preventScroll: true }), 400);
+      });
+    });
+
+
+    // ---------- Tilmelding ----------
+    const formular = document.getElementById("formular");
+    const besked = document.getElementById("besked");
+    const sendKnap = document.getElementById("send-knap");
+
+    function visBesked(tekst, type, felt) {
+      besked.textContent = tekst;
+      besked.className = "besked " + type;
+      formular.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+      if (felt) {
+        felt.setAttribute("aria-invalid", "true");
+        felt.focus();
+      }
+    }
+
+    function visSucces(navn, email, boks, dageTekst, antal) {
+      const boksEl = document.getElementById("tilmeld-boks");
+      const fornavn = navn.split(" ")[0];
+      boksEl.innerHTML = `
+        <div class="succes" role="status">
+          <h3></h3>
+          <p></p>
+          <p></p>
+          <button class="knap knap-kant" type="button">Skriv en mere op</button>
+        </div>`;
+      const [h3, p1, p2] = boksEl.querySelectorAll("h3, p");
+      h3.textContent = `Du er skrevet op, ${fornavn}`;
+      p1.textContent = `${boks}-boksen, ${antal} ${antal === 1 ? "dag" : "dage"} om ugen (${dageTekst}).`;
+      p2.textContent = `Vi skriver til ${email}, når PackedUp starter.`;
+      boksEl.querySelector("button").addEventListener("click", () => location.reload());
+    }
+
+    formular.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const navn = formular.navn.value.trim();
+      const email = formular.email.value.trim().toLowerCase();
+      const boks = formular.querySelector('input[name="boks"]:checked')?.value;
+      const allergier = formular.allergier.value.trim();
+      const by = formular.by.value.trim();
+      const dageListe = DAGE.map(d => d.kort).filter(d => valgteDage.has(d));
+      const dageTekst = dageListe.join(", ");
+
+      // Spam-robot har udfyldt det skjulte felt: lad som om alt gik godt
+      if (formular.hjemmeside.value) { visSucces(navn || "der", email, boks, dageTekst, dageListe.length); return; }
+
+      if (!navn) return visBesked("Skriv dit navn.", "fejl", formular.navn);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return visBesked("Skriv en gyldig e-mail, fx navn@mail.dk.", "fejl", formular.email);
+      if (!boks) return visBesked("Vælg en boks.", "fejl");
+      if (dageListe.length === 0) return visBesked("Vælg mindst én dag.", "fejl");
+      if (!formular.samtykke.checked) return visBesked("Sæt flueben, så vi må gemme dine oplysninger.", "fejl", formular.samtykke);
+
+      if (!db) {
+        return visBesked("Tilmelding er ikke slået til endnu. Prøv igen om lidt.", "info");
+      }
+
+      sendKnap.disabled = true;
+      sendKnap.textContent = "Skriver dig op…";
+      visBesked("", "");
+
+      const { error } = await db.from("tilmeldinger").insert({
+        navn,
+        email,
+        boks,
+        dage: dageTekst,
+        antal_dage: dageListe.length,
+        allergier: allergier || null,
+        by_skole: by || null,
+      });
+
+      sendKnap.disabled = false;
+      sendKnap.textContent = "Skriv mig op";
+
+      if (error) {
+        console.error("PackedUp: Supabase-fejl", error);
+        if (error.code === "23505") {
+          return visBesked("Den e-mail er allerede skrevet op. Du skal ikke gøre mere.", "info");
+        }
+        return visBesked("Tilmeldingen blev ikke gemt. Tjek din internetforbindelse og prøv igen.", "fejl");
+      }
+
+      visSucces(navn, email, boks, dageTekst, dageListe.length);
+    });
+  </script>
+</body>
+</html>
