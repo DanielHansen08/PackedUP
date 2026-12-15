@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Gymnasiale Prøver</title>
+    <meta charset="utf-8">
+    <link rel="stylesheet" type="text/css" href="./assets/css/bundled.css">
+    <script src="./assets/js/bundled.js"></script>
+    <script type="text/javascript">var subtitles = {};
+
+        function UndefinedToZero(value) {
+            if (typeof value === "undefined") {
+                return 0;
+            }
+            return value;
+        }
+
+        function _Time(frames, seconds, minutes, hours) {
+            frames = UndefinedToZero(frames) / 24;
+            seconds = UndefinedToZero(seconds);
+            minutes = UndefinedToZero(minutes) * 60;
+            hours = UndefinedToZero(hours) * 3600;
+            return hours + minutes + seconds + frames;
+        }
+
+        function TTime(value) {
+            if (typeof value === "undefined") {
+                value = "00:00:00:00";
+            }
+            var split = value.split(":");
+            var frames = (split[3] * 1) / 24;
+            var seconds = split[2] * 1;
+            var minutes = (split[1] * 1) * 60;
+            var hours = (split[0] * 1) * 3600;
+            var output = hours + minutes + seconds + frames;
+            return output;
+        }
+
+        function T(start, end, text, direction) {
+            if (typeof direction === "undefined") {
+                direction = "ltr";
+            }
+            return {
+                start: start,
+                end: end,
+                text: text,
+                direction: direction
+            }
+        }</script>
+    <script src="./assets/tinymce/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="./assets/js/tinymce-txt-backup.js"></script>
+
+    <script>
+        tinymce.init({
+            selector: '.tinymce-editor',
+            language: 'da',
+            promotion: false,
+            branding: false,
+            browser_spellcheck: false,
+            plugins: 'lists fullscreen charmap wordcount autosave table',
+            autosave_interval: '1s',
+            autosave_retention: '300m',
+            autosave_restore_when_empty: true,
+            autosave_prefix: 'tinymce-{id}',
+            toolbar: 'print | undo redo | wordcount fullscreen | blocks | formatselect bold italic underline | charmap | bullist numlist | alignleft aligncenter alignright alignjustify lineheight outdent indent',
+            menubar: 'edit insert format tools',
+            menu: {
+                edit: { title: 'Edit', items: 'undo redo' },
+                insert: { title: 'Insert', items: 'charmap hr | pagebreak nonbreaking anchor' },
+                format: { title: 'Format', items: 'bold italic underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | removeformat' },
+                tools: { title: 'Tools', items: 'wordcount' }
+            },
+            setup:
+                function (editor) {
+                    editor.on('init', function () {
+                        editor.getBody().setAttribute('translate', 'no');
+
+                        let editorContent = localStorage.getItem('tinymce-' + editor.id + 'draft');
+                        editorContent = editorContent ? editorContent : '';
+                        /*if (!editorContent.includes('tinymce-elevinfo-tabel')) {
+                            editor.setContent('' + '<br>' + editorContent);
+                        }*/
+                    });
+
+                    editor.on('ExecCommand', function (e) {
+
+                        if (e.command === 'mcePrint') {
+                            const text = editor.getContent({ format: 'text' });
+                            if (text.trim().length > 0) {
+                                window.tinymceBackupOnPrint(editor);
+                            }
+                        }
+                    });
+                },
+            paste_preprocess: function (editor, args) {
+                if (!args.internal) {
+                    args.content = '';
+                }
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <style>
+        .accessible-list {
+            list-style: none !important;
+        }
+    </style>
+    <style>
+        .line-numbers-container .numbered-line::before {
+            display: none !important;
+        }
+
+        .line-number {
+            color: #888;
+            display: inline-block;
+            width: auto;
+            min-width: 18px;
+            padding-left: 8px;
+            padding-right: 10px;
+            text-align: right;
+            font-weight: 100;
+            font-size: 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+    </style>
+    <style>
+        a:hover {
+            cursor: pointer;
+        }
+
+        .content-editable {
+            position: relative;
+        }
+
+        .draggable-reading-field {
+            display: inline-block;
+            position: absolute;
+            z-index: 9;
+            border: 1px solid gray;
+            padding: 2px;
+        }
+
+        .draggable-reading-field-invisible {
+            opacity: 0 !important;
+            border-style: none;
+        }
+
+        .hidden-line-break {
+            display: none;
+        }
+
+        .line-numbers-container {
+            resize: none !important;
+            border: none !important;
+            padding: 0 !important;
+            counter-reset: line;
+        }
+
+        .line-numbers-container p.numbered-line {
+            margin-block-start: 0;
+            margin-block-end: 0;
+        }
+
+        .line-numbers-container .numbered-line:before {
+            content: counter(line);
+            counter-increment: line;
+            color: #888;
+            visibility: hidden;
+            display: inline-block;
+            width: auto;
+            min-width: 18px;
+            padding-left: 8px;
+            padding-right: 10px;
+            text-align: right;
+            font-weight: 100;
+            font-size: 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        .line-numbers-container .numbered-line:first-child:before,
+        .line-numbers-container .numbered-line:nth-child(5n of .numbered-line):before {
+            visibility: visible;
+        }
+
+        .image {
+            margin: 0px;
+        }
+
+        .image.align-center,
+        .figure.align-center {
+            display: table;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .image.placement-right,
+        .figure.placement-right {
+            display: table;
+            margin-left: auto;
+        }
+
+        .image.align-left,
+        .figure.align-left {
+            margin-right: 15px;
+            float: left;
+        }
+
+        .image.align-right,
+        .figure.align-right {
+            margin-left: 15px;
+            float: right;
+        }
+
+        div.highlight-box {
+            background-color: #d0e5f0;
+            padding: 15px;
+            margin-top: 16px;
+            margin-bottom: 20px;
+        }
+
+        .institution-text {
+            font-size: 85px;
+            font-family: 'Bebas Neue', sans-serif;
+            margin-top: 30px;
+            margin-bottom: -10px;
+            padding-left: 23px;
+            padding-bottom: 0px;
+            display: block;
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+
+        .designation-text {
+            font-size: 27px;
+            line-height: 30px;
+            font-family: 'Bebas Neue', sans-serif;
+            padding-top: 10px;
+            padding-bottom: 50px;
+            padding-left: 0px;
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+    </style>
+    <div class="skabelon" id="skabelon">
+        <header class="skabelon-header">
+            <div class="skabelon-header-institution_logo"></div>
+            <img alt="" class="skabelon-header-stuk_logo" id="uvm_logo" src="assets/images/uvm_logo_stuk.svg">
+        </header>
+        <div class="skabelon-wrapper">
+            <div class="skabelon-wrapper-menu" id="skabelon-wrapper-menu">
+                <span class="institution-text" id="institution-text">STX</span>
+                <div class="skabelon-wrapper-institution">
+                    <span class="designation-text" id="designation-text">Studentereksamen</span>
+                </div>
+                <ul>
+                    <ul>
+                        <li><a href="javascript:void(0)" class="web-document-link active parent-document" id="web-document-link-13033" data-document-id="13033" onclick="changeDocument(this);VideoPlayer.InitPlayers('.web-document-active .new-player');VideoPlayer.PauseAll();">Forside</a></li>
+                        <li><a href="javascript:void(0)" class="web-document-link parent-document" id="web-document-link-14596" data-document-id="14596" onclick="changeDocument(this);VideoPlayer.InitPlayers('.web-document-active .new-player');VideoPlayer.PauseAll();">Vejledning</a></li>
+                        <li><a href="javascript:void(0)" class="web-document-link parent-document" id="web-document-link-14597" data-document-id="14597" onclick="changeDocument(this);VideoPlayer.InitPlayers('.web-document-active .new-player');VideoPlayer.PauseAll();">Opgave</a></li>
+                        <li><a href="javascript:void(0)" class="web-document-link parent-document" id="web-document-link-13034" data-document-id="13034" onclick="changeDocument(this);VideoPlayer.InitPlayers('.web-document-active .new-player');VideoPlayer.PauseAll();">Prøvesættet er underlagt ophavsret</a></li>
+                    </ul>
+                </ul>
+                <a id="proeveforekomst">GYMNASIALE PRØVER</a>
+            </div>
+            <div class="skabelon-wrapper-content">
+                <div class="content-editable" id="content-editable">
+                    <style>
+                        .web-document {
+                            display: none;
+                        }
+
+                        .web-document-active {
+                            display: block;
+                        }
+                    </style>
+                    <div class="web-document" id="web-document-13034">
+                        <div class="ophavsret">
+                            <h2 style="font-size: 17px; margin: 0;" data-mce-style="font-size: 17px; margin: 0;">Dette prøvesæt er omfattet af ophavsretten, jf. ophavsretslovens § 1.</h2>
+                            <p>Prøvesættet må alene anvendes til den på prøvesættet anførte prøve. <br><br>Al anden anvendelse af prøvesættet, herunder visning eller deling f.eks. via internettet, sociale medier, portaler og bøger, udgør en krænkelse af Børne- og Undervisningsministeriets og evt. tredjemands ophavsret og er ikke tilladt.<br><br>Overtrædelse af ophavsretten kan være erstatningspådragende og/eller strafbart.<br><br>Prøvesættet kan dog, efter at prøven er afsluttet, anvendes til undervisningsbrug på uddannelser m.v. omfattet af den lovgivning, som Styrelsen for Undervisning og Kvalitet administrerer.</p>
+                        </div>
+                    </div>
+
+                    <div class="web-document" id="web-document-14597">
+                        <h2><span style="color: #761e32;" data-mce-style="color: #761e32;">Opgave</span></h2>
+
+                        <p>Skriv din besvarelse i nedenstående tekstfelt.</p>
+                        <textarea id="af8d3e3d-5d5b-46ba-93c9-e2e6a1279664" class="tinymce-editor"></textarea>
+                    </div>
+                    <div class="web-document" id="web-document-14596">
+                        <h2><span style="color: #761e32;" data-mce-style="color: #761e32;">Vejledning</span></h2>
+                        <p>Du besvarer opgaven i det lukkede tekstfelt. Inden du afleverer din besvarelse, skal du omdanne teksten i tekstfeltet til en pdf-fil ved at klikke på printikonet <span><img style="position: absolute; margin-left: 5px;" src="assets/images/print_icon.svg"></span></p>
+                        <p><i>Når opgavebevarelsen printes, bliver der samtidig downloadet en .txt-fil med besvarelsen. Denne fil er en backup, der kan benyttes til at genskabe besvarelsen ved systemfejl. Du vil kunne finde .txt-filen i computerens download-mappe.<br>
+                            <u>Bemærk:</u> I nogle browsere skal du trykke ’Gem’ eller ’Tillad’, for at filen gemmes.</i></p>
+
+                    </div>
+                    <div class="web-document frontpage-web-document web-document-active" id="web-document-13033">
+                        <div class="frontpage-fields">
+                            <h1 class="frontpage-proeve-title" contenteditable="false">GYMNASIALE PRØVER</h1>
+                            <h2 class="frontpage-proeve-proeveordning" contenteditable="false" style="font-size: 1.7rem; font-weight: 400;">Tekstfelt til opgavebesvarelse</h2>
+                            <!--  <p class="frontpage-dato-for-afholdelse" contenteditable="false"></p>
+                            <p class="frontpage-proeve-start-slut-tidspunkt" contenteditable="false">Kl. 9.00-14.00</p> -->
+                        </div>
+                        <p class="optional-textfield-1"></p>
+                    </div>
+                </div>
+            </div>
+            <span id="navnetraek">Børne- og Undervisningsministeriet</span>
+        </div>
+    </div>
+    <script>
+        (function resetWordCounters() {
+            var wordCounters = document.getElementsByClassName('word-counter')
+            Array.prototype.forEach.call(wordCounters, function (wordCounter) {
+                wordCounter.innerHTML = 0;
+            });
+        })();
+
+        function countWords(obj) {
+            let res = [];
+            let str = obj.value.replace(/[\t\n\r\.\?\!]/gm, ' ').split(' ');
+            str.map((s) => {
+                let trimStr = s.trim();
+                if (trimStr.length > 0) {
+                    res.push(trimStr);
+                }
+            });
+            obj.closest('.wordcount-textarea').getElementsByClassName('word-counter')[0].innerHTML = res.length;
+        }
+    </script>
+    <script>
+        function changeDocument(element) {
+            if (!element) { return; }
+            var documentId = element.getAttribute("data-document-id");
+            if (!documentId) { return; }
+            if (!element.classList.contains("web-document-link")) {
+                var menuElement = document.querySelector('.web-document-link[data-document-id="' + documentId + '"]');
+                if (menuElement) { element = menuElement; }
+            }
+            var parentDocumentId = element.hasAttribute("data-parent-document-id") ? element.getAttribute("data-parent-document-id") : documentId;
+            document.querySelectorAll(".web-document, .web-document-link, .activeParent").forEach(function (el) {
+                el.classList.remove("web-document-active", "active", "activeParentDocument", "activeParent", "noActiveRelation");
+                if (el.classList.contains("web-document") && el.id === "web-document-" + documentId) { el.classList.add("web-document-active"); }
+                if (el.classList.contains("web-document-link")) {
+                    if (el.getAttribute("data-document-id") === documentId) { el.classList.add("active"); }
+                    if (parentDocumentId !== documentId && el.getAttribute("data-document-id") === parentDocumentId) { el.classList.add("activeParentDocument"); }
+                    if (!(el.classList.contains("parent-document") || parentDocumentId == el.getAttribute("data-parent-document-id"))) { el.classList.add("noActiveRelation"); }
+                }
+            });
+            if (element.nextElementSibling) { element.nextElementSibling.classList.add("activeParent"); }
+            if (parentDocumentId !== documentId && element.parentElement && element.parentElement.parentElement) { element.parentElement.parentElement.classList.add("activeParent"); }
+        }
+        VideoPlayer.InitPlayers('.web-document-active .new-player');
+        VideoPlayer.PauseAll();
+    </script>
+</body>
+
+</html>
